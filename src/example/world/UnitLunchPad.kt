@@ -88,7 +88,7 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
         if (inputLiquids != null) {
             hasLiquids = true
             liquidCapacity = 100f
-            consumeLiquid(inputLiquids?.liquid, inputLiquids!!.amount)
+            consumeLiquid(inputLiquids?.liquid, inputLiquids!!.amount / timeLaunch)
         }
         if (inputPower > 0f) {
             hasPower = true
@@ -97,8 +97,8 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
         }
 
         Events.on(EventType.ClientLoadEvent::class.java) {
-            if (Core.settings.getString("[BY-ZXS][单位发射台][默认发射区块]") == null) return@on
-            val tag = Core.settings.getString("[BY-ZXS][单位发射台][默认发射区块]").split("=")
+            if (Core.settings.getString("[BY-ZXS][单位发射台][Сектор запуска по умолчанию]") == null) return@on
+            val tag = Core.settings.getString("[BY-ZXS][单位发射台][Сектор запуска по умолчанию]").split("=")
             defSector = Vars.content.planets().find { it.name == tag[0] }.sectors.find { it.name() == tag[1] }
         }
 
@@ -109,13 +109,13 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
     }
     override fun setStats() {
         super.setStats()
-        stats.add(Stat("默认发射区块", StatCat("发射区块"))) { table ->
+        stats.add(Stat("Сектор запуска по умолчанию", StatCat("发射区块"))) { table ->
             fun update() {
                 table.clear()
 
                 table.left().top().defaults().fillX().height(40f).pad(2f)
 
-                table.add("默认发射区块: " + if (defSector != null) "[accent]${defSector!!.planet.localizedName} - ${if (defSector!!.hasBase()) defSector!!.name() else "未探索"}[]" else "未选择")
+                table.add("Сектор запуска по умолчанию: " + if (defSector != null) "[accent]${defSector!!.planet.localizedName} - ${if (defSector!!.hasBase()) defSector!!.name() else "Не исследован"}[]" else "Не выбран")
 
                 table.row()
 
@@ -133,13 +133,13 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
                                     Vars.ui.planet.showSelect(startSector) { selected: Sector? ->
                                         selected?.let {
                                             defSector = it
-                                            Vars.ui.showInfoToast("目标: ${planet.localizedName} - ${it.name()}", 2f)
-                                            Core.settings.put("[BY-ZXS][单位发射台][默认发射区块]", "${planet.name}=${it.name()}")
+                                            Vars.ui.showInfoToast("Цель: ${planet.localizedName} - ${it.name()}", 2f)
+                                            Core.settings.put("[BY-ZXS][单位发射台][Сектор запуска по умолчанию]", "${planet.name}=${it.name()}")
                                             update()
                                         }
                                     }
                                 } else {
-                                    Vars.ui.showInfo("该星球暂无可用扇区")
+                                    Vars.ui.showInfo("На этой планете нет доступных секторов")
                                 }
                             }
                         }
@@ -151,7 +151,7 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
 
     override fun drawPlace(x: Int, y: Int, rotation: Int, valid: Boolean) {
         if (!Vars.state.isCampaign) {
-            drawPlaceText("[red]只能在战役中使用", x, y, valid)
+            drawPlaceText("[red]Доступно только в кампании", x, y, valid)
         }
     }
 
@@ -247,11 +247,11 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
                                     Vars.ui.planet.showSelect(startSector) { selected: Sector? ->
                                         selected?.let {
                                             nowShootSector = it
-                                            Vars.ui.showInfoToast("目标: ${planet.localizedName} - ${it.name()}", 2f)
+                                            Vars.ui.showInfoToast("Цель: ${planet.localizedName} - ${it.name()}", 2f)
                                         }
                                     }
                                 } else {
-                                    Vars.ui.showInfo("该星球暂无可用扇区")
+                                    Vars.ui.showInfo("На этой планете нет доступных секторов")
                                 }
                                 deselect()
                             }.width(200f).maxHeight(200f).pad(4f).left().row()
@@ -260,10 +260,10 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
 
                 table.table { info ->
                     info.left().defaults().left()
-                    info.label { "当前目标:" }.padRight(4f)
+                    info.label { "Текущая цель:" }.padRight(4f)
                     info.label {
                         val dest = nowShootSector
-                        "[accent]${dest.planet.localizedName} - ${if (dest.hasBase()) dest.name() else "未探索"}[]"
+                        "[accent]${dest.planet.localizedName} - ${if (dest.hasBase()) dest.name() else "Не исследован"}[]"
                     }.wrap().width(160f)
                 }.pad(4f).left().row()
 
@@ -456,7 +456,7 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
                     }
                 }
             } catch (e: Exception) {
-                Log.err("[单位发射台]动画处理错误：$e")
+                Log.err("[Пусковая площадка] Ошибка анимации: $e")
             }
 
             if (Core.atlas.find(block.name + "-top") != null){
