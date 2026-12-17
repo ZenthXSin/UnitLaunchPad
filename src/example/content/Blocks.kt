@@ -31,7 +31,7 @@ object Blocks {
         inputLiquids = LiquidStack(Liquids.cryofluid,20f)
         shootTime = 180f
         consumeItems(*ItemStack.with(Items.copper, 400,Items.metaglass,400,Items.titanium,400))
-        consumeLiquid(Liquids.cryofluid,20f)
+        consumeLiquid(Liquids.cryofluid, 20f / timeLaunch)
         consumePower(1250f)
         buildTime = 60 * 30f
     }
