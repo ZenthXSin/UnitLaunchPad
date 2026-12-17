@@ -97,8 +97,8 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
         }
 
         Events.on(EventType.ClientLoadEvent::class.java) {
-            if (Core.settings.getString("[BY-ZXS][单位发射台][Сектор запуска по умолчанию]") == null) return@on
-            val tag = Core.settings.getString("[BY-ZXS][单位发射台][Сектор запуска по умолчанию]").split("=")
+            if (Core.settings.getString("[BY-ZXS][单位发射台][默认发射区块]") == null) return@on
+            val tag = Core.settings.getString("[BY-ZXS][单位发射台][默认发射区块]").split("=")
             defSector = Vars.content.planets().find { it.name == tag[0] }.sectors.find { it.name() == tag[1] }
         }
 
@@ -109,7 +109,7 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
     }
     override fun setStats() {
         super.setStats()
-        stats.add(Stat("Сектор запуска по умолчанию", StatCat("发射区块"))) { table ->
+        stats.add(Stat("默认发射区块", StatCat("发射区块"))) { table ->
             fun update() {
                 table.clear()
 
@@ -134,7 +134,7 @@ open class UnitLunchPad(name: String) : UnitBlock(name) {
                                         selected?.let {
                                             defSector = it
                                             Vars.ui.showInfoToast("Цель: ${planet.localizedName} - ${it.name()}", 2f)
-                                            Core.settings.put("[BY-ZXS][单位发射台][Сектор запуска по умолчанию]", "${planet.name}=${it.name()}")
+                                            Core.settings.put("[BY-ZXS][单位发射台][默认发射区块]", "${planet.name}=${it.name()}")
                                             update()
                                         }
                                     }
